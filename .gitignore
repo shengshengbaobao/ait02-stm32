@@ -1,0 +1,6 @@
+/tinyusb/
+/.cache/
+/build/
+/build-*/
+__pycache__/
+*.pyc

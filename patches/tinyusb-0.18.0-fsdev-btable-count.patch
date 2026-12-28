@@ -1,0 +1,19 @@
+diff --git a/tinyusb/src/portable/st/stm32_fsdev/fsdev_type.h b/tinyusb/src/portable/st/stm32_fsdev/fsdev_type.h
+index cf36576..c5334b9 100644
+--- a/tinyusb/src/portable/st/stm32_fsdev/fsdev_type.h
++++ b/tinyusb/src/portable/st/stm32_fsdev/fsdev_type.h
+@@ -254,9 +254,11 @@ TU_ATTR_ALWAYS_INLINE static inline void btable_set_count(uint32_t ep_id, uint8_
+   count_addr = (count_addr & ~0x03FF0000u) | ((byte_count & 0x3FFu) << 16);
+   FSDEV_BTABLE->ep32[ep_id][buf_id].count_addr = count_addr;
+ #else
+-  uint16_t cnt = FSDEV_BTABLE->ep16[ep_id][buf_id].count;
+-  cnt = (cnt & ~0x3FFU) | (byte_count & 0x3FFU);
+-  FSDEV_BTABLE->ep16[ep_id][buf_id].count = cnt;
++  // The PMA is not cleared by a bus reset, so the upper (reserved) bits of the halfword can hold
++  // stale data. Write the whole halfword so COUNT_TX/COUNT_RX always contains only the length;
++  // otherwise a non-zero upper part makes the SIE transmit a bogus length (host sees babble and
++  // resets the port as soon as the endpoint is armed).
++  FSDEV_BTABLE->ep16[ep_id][buf_id].count = (uint16_t)(byte_count & 0x3FFu);
+ #endif
+ }
+ 
