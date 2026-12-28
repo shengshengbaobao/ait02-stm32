@@ -113,6 +113,18 @@ ttl dump 64              → TTL-DUMP-BEGIN / hello / TTL-DUMP-END bytes=7 pendi
 
 ---
 
+## 预编译固件（v0.2.0）
+
+已按下方「编译」步骤以 `MinSizeRel` 构建，并完成双串口 / TTL 环回 / 继电器自测（含 IN 端点复位修复）：
+
+| 文件 | 大小 | 用途 |
+| --- | --- | --- |
+| `firmware/prebuilt/usb-relay-stm32f1-v0.2.0.bin` | 24,272 B | OpenOCD / DFU / 通用烧录 |
+| `firmware/prebuilt/usb-relay-stm32f1-v0.2.0.hex` | 68,342 B | ST-Link / J-Link / 串口 ISP |
+| `firmware/prebuilt/usb-relay-stm32f1-v0.2.0.elf` | 333,068 B | OpenOCD `program`（带符号） |
+
+SHA-256 见 `firmware/prebuilt/SHA256SUMS.txt`；GitHub Release `v0.2.0` 附件同步提供。
+
 ## 编译
 
 依赖：`arm-none-eabi-gcc`（实测 14.2.1）、CMake ≥ 3.20、Ninja、bash + curl + tar。
