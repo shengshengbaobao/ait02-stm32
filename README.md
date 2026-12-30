@@ -281,3 +281,8 @@ assets/              硬件照片 + 接线图（wiring-stm32f103.svg / .png）
 - 上游固件：[anatol/usb-relay](https://github.com/anatol/usb-relay)（继电器命令协议与主体架构）
 - USB 协议栈：[TinyUSB](https://github.com/hathach/tinyusb) 0.18.0（MIT）
 - ARM CMSIS_5 Core 头文件（Apache-2.0）
+
+## 许可证
+
+本仓库中 AIT02 新增的固件代码、补丁、脚本与文档以 [MIT License](LICENSE) 发布。
+第三方组件保留各自许可：TinyUSB（MIT）、ARM CMSIS_5 Core（Apache-2.0）；继电器固件基线取自 [anatol/usb-relay](https://github.com/anatol/usb-relay)（原作者未声明许可证，此处按其公开源码使用并注明出处）。
