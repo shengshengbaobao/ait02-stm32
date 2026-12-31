@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIT02 操作手册（小白版） · MobaXterm Personal 示例</title>
+<style>
+:root{
+  --bg:#f1f4f9; --card:#ffffff; --text:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --primary:#2563eb; --primary-dark:#1d4ed8; --primary-soft:#eff6ff;
+  --code-bg:#0f172a; --code-head:#1e293b; --code-text:#e2e8f0;
+  --tip-bg:#eff6ff; --tip-bd:#3b82f6; --tip-tx:#1e3a8a;
+  --warn-bg:#fff7ed; --warn-bd:#f59e0b; --warn-tx:#7c2d12;
+  --danger-bg:#fef2f2; --danger-bd:#ef4444; --danger-tx:#7f1d1d;
+  --ok-bg:#ecfdf5; --ok-bd:#10b981; --ok-tx:#064e3b;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:16px; line-height:1.8; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--primary); text-decoration:none}
+a:hover{text-decoration:underline}
+code{
+  font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;
+  font-size:.9em; background:#eef2ff; color:#3730a3;
+  padding:1.5px 6px; border-radius:5px; word-break:break-word;
+}
+strong{color:#0f172a}
+
+/* 顶栏 */
+.topbar{
+  position:sticky; top:0; z-index:50; backdrop-filter:blur(10px);
+  background:rgba(255,255,255,.86); border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1000px; margin:0 auto; padding:10px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; color:#0f172a; font-size:15px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:grid;place-items:center;color:#fff;font-size:14px}
+.top-actions{display:flex; gap:8px; align-items:center}
+.btn{
+  border:1px solid var(--line); background:#fff; color:#334155; border-radius:9px;
+  padding:6px 12px; font-size:13.5px; cursor:pointer; font-family:inherit; font-weight:600;
+}
+.btn:hover{border-color:var(--primary); color:var(--primary)}
+.btn.primary{background:var(--primary); border-color:var(--primary); color:#fff}
+.btn.primary:hover{background:var(--primary-dark); color:#fff}
+
+.wrap{max-width:1000px; margin:0 auto; padding:22px 20px 90px}
+
+/* 封面 */
+.hero{
+  position:relative; overflow:hidden; border-radius:22px; padding:40px 40px 34px;
+  background:linear-gradient(135deg,#172554 0%,#1e40af 45%,#2563eb 78%,#0ea5e9 100%);
+  color:#fff; box-shadow:0 18px 40px -18px rgba(30,64,175,.55);
+}
+.hero::after{
+  content:""; position:absolute; right:-90px; top:-90px; width:320px; height:320px; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 62%);
+}
+.hero::before{
+  content:""; position:absolute; left:-60px; bottom:-120px; width:280px; height:280px; border-radius:50%;
+  background:radial-gradient(circle,rgba(14,165,233,.35),transparent 65%);
+}
+.hero h1{margin:0 0 10px; font-size:36px; line-height:1.3; letter-spacing:.5px; position:relative; z-index:1}
+.hero .sub{font-size:17px; opacity:.94; margin:0 0 20px; max-width:760px; position:relative; z-index:1}
+.badges{display:flex; flex-wrap:wrap; gap:9px; position:relative; z-index:1}
+.badge{
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+  padding:4px 12px; border-radius:999px; font-size:13.5px; white-space:nowrap;
+}
+
+/* 目录 */
+.toc{
+  margin-top:20px; background:var(--card); border-radius:var(--radius);
+  padding:22px 26px; box-shadow:0 4px 18px -10px rgba(15,23,42,.18); border:1px solid var(--line);
+}
+.toc h2{margin:0 0 14px; font-size:18px; border:0; padding:0}
+.toc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 22px}
+.toc a{
+  display:flex; align-items:baseline; gap:9px; padding:6px 8px; border-radius:8px;
+  color:#334155; font-size:14.5px; line-height:1.5;
+}
+.toc a:hover{background:var(--primary-soft); color:var(--primary-dark); text-decoration:none}
+.tocnum{
+  flex:none; width:22px; height:22px; border-radius:7px; background:#eef2ff; color:#3730a3;
+  font-size:12px; font-weight:700; display:grid; place-items:center; transform:translateY(1px);
+}
+
+/* 卡片与标题 */
+.card{
+  background:var(--card); border-radius:var(--radius); border:1px solid var(--line);
+  padding:30px 36px 28px; margin-top:20px; box-shadow:0 4px 18px -12px rgba(15,23,42,.16);
+  scroll-margin-top:70px;
+}
+.card h2{
+  margin:0 0 18px; padding:0 0 12px 14px; font-size:23px; line-height:1.4; color:#0f172a;
+  border-bottom:1px solid var(--line); position:relative;
+}
+.card h2::before{
+  content:""; position:absolute; left:0; top:3px; bottom:15px; width:5px; border-radius:4px;
+  background:linear-gradient(180deg,#2563eb,#0ea5e9);
+}
+.card h3{
+  margin:26px 0 10px; font-size:18px; color:var(--primary-dark); line-height:1.5;
+  padding-left:11px; border-left:3px solid #93c5fd;
+}
+.card h4{margin:18px 0 8px; font-size:16px; color:#0f172a}
+.card p{margin:9px 0}
+.card ul,.card ol{margin:8px 0; padding-left:24px}
+.card li{margin:4px 0}
+.card li.task{list-style:none; position:relative; margin-left:-22px; padding-left:26px}
+.card li.task::before{
+  content:"☐"; position:absolute; left:0; top:0; color:var(--primary); font-size:17px; font-weight:700;
+}
+.card hr{border:0; border-top:1px dashed var(--line); margin:22px 0}
+
+/* 表格 */
+.table-wrap{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:12px}
+table{border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.65}
+thead th{
+  background:#f1f5f9; color:#0f172a; text-align:left; font-weight:700; white-space:nowrap;
+  padding:10px 14px; border-bottom:1px solid var(--line);
+}
+tbody td{padding:9px 14px; border-bottom:1px solid #eef2f7; vertical-align:top}
+tbody tr:nth-child(even){background:#fafbfd}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f5f9ff}
+
+/* 提示框 */
+.callout{
+  margin:14px 0; padding:12px 16px 12px 16px; border-radius:12px;
+  border:1px solid transparent; border-left-width:5px; font-size:15px;
+}
+.callout p{margin:4px 0}
+.callout ul,.callout ol{margin:4px 0; padding-left:22px}
+.callout.tip{background:var(--tip-bg); border-color:#dbeafe; border-left-color:var(--tip-bd); color:#1e3a8a}
+.callout.warn{background:var(--warn-bg); border-color:#ffedd5; border-left-color:var(--warn-bd); color:#7c2d12}
+.callout.danger{background:var(--danger-bg); border-color:#fee2e2; border-left-color:var(--danger-bd); color:#7f1d1d}
+.callout.ok{background:var(--ok-bg); border-color:#d1fae5; border-left-color:var(--ok-bd); color:#064e3b}
+.callout.note{background:#f8fafc; border-color:#e2e8f0; border-left-color:#94a3b8; color:#334155}
+
+/* 代码块 */
+.codeblock{
+  margin:14px 0; border-radius:12px; overflow:hidden; background:var(--code-bg);
+  box-shadow:0 10px 24px -16px rgba(15,23,42,.55);
+}
+.codehead{
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--code-head); padding:7px 12px 7px 16px; border-bottom:1px solid #334155;
+}
+.codehead .lang{
+  font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#94a3b8; font-weight:700;
+  font-family:Consolas,monospace;
+}
+.copy-btn{
+  border:1px solid #475569; background:#0f172a; color:#cbd5e1; border-radius:7px;
+  padding:2px 10px; font-size:12px; cursor:pointer; font-family:inherit;
+}
+.copy-btn:hover{border-color:#60a5fa; color:#93c5fd}
+.copy-btn.done{border-color:#10b981; color:#6ee7b7}
+.codeblock pre{margin:0; padding:14px 16px 16px; overflow-x:auto}
+.codeblock code{
+  background:transparent; color:var(--code-text); padding:0; font-size:13.5px; line-height:1.7;
+  white-space:pre; word-break:normal;
+}
+.codeblock[data-lang="text"]{background:#0b1220}
+
+/* 图片 */
+figure{margin:16px 0; text-align:center}
+figure img{
+  max-width:340px; width:100%; border-radius:14px; border:1px solid var(--line);
+  box-shadow:0 14px 30px -18px rgba(15,23,42,.45);
+}
+figcaption{font-size:13.5px; color:var(--muted); margin-top:8px}
+
+/* 流程图卡片 */
+.flow-card{padding-bottom:24px}
+.flow-card h2{margin-bottom:20px}
+.flow{display:flex; align-items:stretch; justify-content:center; gap:6px; flex-wrap:wrap}
+.flow-node{
+  flex:1 1 190px; min-width:180px; max-width:240px; border-radius:16px; padding:16px 14px;
+  text-align:center; border:1px solid var(--line); background:#f8fafc;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+}
+.flow-node .ico{font-size:26px; line-height:1.2}
+.flow-node b{font-size:15.5px; color:#0f172a}
+.flow-node span{font-size:13px; color:var(--muted); line-height:1.55}
+.flow-node.win{background:#eff6ff; border-color:#bfdbfe}
+.flow-node.ait{background:linear-gradient(160deg,#eff6ff,#e0f2fe); border-color:#7dd3fc}
+.flow-node.tgt{background:#f0fdf4; border-color:#bbf7d0}
+.flow-arrow{
+  flex:0 0 92px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+}
+.flow-arrow .line{
+  position:relative; width:100%; height:3px; border-radius:2px;
+  background:repeating-linear-gradient(90deg,#60a5fa 0 7px,transparent 7px 12px);
+}
+.flow-arrow .line::after{
+  content:""; position:absolute; right:-2px; top:-5px;
+  border-left:9px solid #60a5fa; border-top:6.5px solid transparent; border-bottom:6.5px solid transparent;
+}
+.flow-arrow em{font-style:normal; font-size:12px; color:var(--muted); text-align:center; line-height:1.45}
+.flow-legend{
+  margin-top:16px; display:flex; flex-direction:column; gap:6px; font-size:14px; color:#334155;
+  background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; padding:12px 16px;
+}
+.flow-legend b{color:var(--primary-dark)}
+
+/* 页脚 */
+.footer{margin-top:26px; text-align:center; color:var(--muted); font-size:13px; line-height:1.8}
+
+/* 响应式 */
+@media (max-width:760px){
+  .hero{padding:28px 22px 24px}
+  .hero h1{font-size:27px}
+  .card{padding:22px 18px 20px}
+  .toc{padding:18px}
+  .toc-grid{grid-template-columns:1fr}
+  .flow-arrow{flex-basis:100%; flex-direction:row; gap:10px; padding:4px 0}
+  .flow-arrow .line{width:70px; flex:none}
+  .flow-node{max-width:none}
+}
+
+/* 打印 */
+@media print{
+  body{background:#fff; font-size:12.5px; line-height:1.65}
+  .topbar,.copy-btn,.print-hide{display:none !important}
+  .wrap{max-width:none; padding:0}
+  .hero{border-radius:0; box-shadow:none; padding:22px 24px; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .card,.toc{box-shadow:none; border:0; padding:10px 0 4px; margin-top:10px}
+  .card h2{page-break-after:avoid}
+  .card h3{page-break-after:avoid}
+  table,.callout,figure,.codeblock{page-break-inside:avoid}
+  .codeblock{box-shadow:none}
+  .codeblock code{white-space:pre-wrap; word-break:break-word}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="dot">⚡</span><span>AIT02 操作手册 · 小白版</span></div>
+    <div class="top-actions">
+      <a class="btn" href="https://github.com/shengshengbaobao/ait02-stm32" target="_blank" rel="noopener">GitHub 仓库</a>
+      <button class="btn primary" type="button" onclick="window.print()">打印 / 存为 PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>AIT02 操作手册（小白版）</h1>
+    <p class="sub">一块 USB 双串口 + 双路继电器的 TTL 全自动刷机适配器 · 用 MobaXterm Personal 从零连上它</p>
+    <div class="badges"><span class="badge">STM32F103 · VID CAFE:4010</span><span class="badge">双 CDC 串口：控制台 + TTL 透传</span><span class="badge">双路继电器：电源 / 复位</span><span class="badge">TTL：115200 8N1 · 3.3V</span><span class="badge">示例工具：MobaXterm Personal</span></div>
+  </section>
+
+  <nav class="toc">
+    <h2>📖 目录</h2>
+    <div class="toc-grid"><a href="#sec-1"><span class="tocnum">1</span><span>五分钟快速上手（先看这个）</span></a><a href="#sec-2"><span class="tocnum">2</span><span>认识 AIT02</span></a><a href="#sec-3"><span class="tocnum">3</span><span>硬件接线（照着插就行）</span></a><a href="#sec-4"><span class="tocnum">4</span><span>准备工作：安装 MobaXterm Personal</span></a><a href="#sec-5"><span class="tocnum">5</span><span>连接 AIT02（按你的情况二选一）</span></a><a href="#sec-6"><span class="tocnum">6</span><span>第一次对话：逐条照着敲</span></a><a href="#sec-7"><span class="tocnum">7</span><span>典型任务</span></a><a href="#sec-8"><span class="tocnum">8</span><span>常见问题排查（小白急救表）</span></a><a href="#sec-9"><span class="tocnum">9</span><span>安全与使用须知</span></a><a href="#sec-10"><span class="tocnum">10</span><span>附录</span></a></div>
+  </nav>
+
+  
+<section class="card flow-card">
+  <h2>先看懂这张图</h2>
+  <div class="flow">
+    <div class="flow-node win"><div class="ico">💻</div><b>你的 Windows 电脑</b><span>MobaXterm Personal</span></div>
+    <div class="flow-arrow"><span class="line"></span><em>Serial 串口<br>或 SSH 登录</em></div>
+    <div class="flow-node ait"><div class="ico">🔌</div><b>AIT02</b><span>控制台 + TTL 透传口<br>继电器 1 电源 · 2 复位</span></div>
+    <div class="flow-arrow"><span class="line"></span><em>TTL 串口<br>+ 继电器触点</em></div>
+    <div class="flow-node tgt"><div class="ico">🎯</div><b>目标板</b><span>上电 / 复位 / 收日志</span></div>
+  </div>
+  <div class="flow-legend">
+    <span><b>方式 A</b>：AIT02 插在自己的 Windows 电脑上 → MobaXterm 用 <b>Serial</b> 直接打开 COM 口（第 4.1 节）</span>
+    <span><b>方式 B</b>：AIT02 插在 Linux 主机 / 树莓派上 → MobaXterm 用 <b>SSH</b> 登录主机，再打开 <code>/dev/ttyACM0</code>（第 4.2 节）</span>
+  </div>
+</section>
+
+
+  <hr>
+
+<section class="card">
+<h2 id="sec-1">0. 五分钟快速上手（先看这个）</h2>
+<p>只要记住 <strong>4 件事</strong>，AIT02 就会用了：</p>
+<ol><li><strong>一条 USB 线 → 两个串口</strong>：一个叫「控制台」（发命令用），一个叫「TTL 透传口」（和目标板聊天用）。</li><li><strong>两路继电器</strong>：<strong>1 号 = 目标板电源</strong>，<strong>2 号 = 目标板复位键</strong>。<code>set 1 on</code> 上电，<code>pulse 2 300</code> 按一下复位。</li><li><strong>一条命令一行</strong>：在控制台里输入命令，按回车，设备回一行结果（<code>OK</code> / <code>STATE 0x01</code> / <code>ERR ...</code>）。</li><li><strong>两种连接方式</strong>：</li></ol>
+<ul><li>AIT02 插在<strong>自己的 Windows 电脑</strong>上 → 用 MobaXterm 的 <strong>Serial（串口）</strong> 会话；</li><li>AIT02 插在<strong>Linux 主机 / 树莓派 / 服务器</strong>上 → 用 MobaXterm 的 <strong>SSH</strong> 会话登录主机，再操作 <code>/dev/ttyACM0</code>。</li></ul>
+<div class="callout tip"><p>💡 <strong>提示</strong>：第一次用，先只插 USB 线、<strong>不接目标板和继电器负载</strong>，跟着第 4、5 章把命令敲通，再去接线（第 2 章）。</p></div>
+<div class="callout danger"><p>🚨 <strong>危险</strong>：<strong>12V 绝对不能接到板子的 5V、3.3V 或任何信号脚上</strong>。继电器模块的 <code>DC+</code> 只能接板子的 <code>5V</code>。接线前先断开所有电源。</p></div>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-2">1. 认识 AIT02</h2>
+<h3>1.1 它是什么</h3>
+<p>AIT02 是一块 <strong>STM32F103 蓝板</strong>（C6T6 / C8T6 都可以，固件只有约 24 KB，两种 Flash 都放得下），插上电脑后是一个「复合 USB 设备」，帮你做三件事：</p>
+<ul><li>用<strong>继电器 1</strong> 给目标板<strong>上电 / 断电</strong>；</li><li>用<strong>继电器 2</strong> 代替手指<strong>按目标板的 RESET 键</strong>；</li><li>用 <strong>TTL 串口（USART1）</strong> 给目标板发命令、收日志。</li></ul>
+<p>这样 AI 或脚本就能自己完成「上电 → 复位 → 发命令 → 读回显 → 断电」的全自动刷机流程。</p>
+<figure><img src="img/board.jpg" alt="AIT02 板卡照片（元件面朝上、Type-C 朝上）" loading="lazy"><figcaption>AIT02 板卡照片（元件面朝上、Type-C 朝上）</figcaption></figure>
+<div class="callout note"><p>📦 <strong>资料与固件</strong>：源码、接线图、预编译固件都在 GitHub 仓库 <a href="https://github.com/shengshengbaobao/ait02-stm32" target="_blank" rel="noopener">shengshengbaobao/ait02-stm32</a>， 免编译刷机用的固件在 <a href="https://github.com/shengshengbaobao/ait02-stm32/releases/tag/v0.2.0" target="_blank" rel="noopener">Releases v0.2.0</a>（也存放在仓库的 <code>firmware/prebuilt/</code> 目录里）。</p></div>
+<h3>1.2 两个串口（最重要）</h3>
+<div class="table-wrap"><table><thead><tr><th>串口</th><th>USB 接口名</th><th>Windows 里</th><th>Linux 里</th><th>用来干什么</th></tr></thead><tbody><tr><td><strong>控制台</strong></td><td>Relay Console</td><td>第一个 COM 口（本机是 <code>COM9</code>）</td><td>通常是 <code>/dev/ttyACM0</code></td><td>敲 <code>set</code>、<code>pulse</code>、<code>ttl</code> 等命令</td></tr><tr><td><strong>TTL 透传口</strong></td><td>TTL UART0 Bridge</td><td>第二个 COM 口（本机是 <code>COM10</code>）</td><td>通常是 <code>/dev/ttyACM1</code></td><td>原样收发：写进去什么，PA9 就发什么；PA10 收到什么，这里就出来什么</td></tr></tbody></table></div>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：每台电脑分到的 COM 号不一样（可能是 COM3、COM7、COM12……），<strong>不要死记 COM9</strong>。插上后在「设备管理器」里看实际编号，或者用第 5 章的 <code>version</code> 命令确认哪个是控制台。</p>
+<p>🔍 <strong>分不清哪个是控制台？</strong> 在设备管理器里右键那个串口 → <strong>属性 → 详细信息</strong>，把「属性」下拉框选成 <strong>设备实例路径</strong>（或「总线报告的设备描述」）：实例路径里带 <strong><code>MI_00</code></strong> 的是<strong>控制台</strong>，带 <strong><code>MI_02</code></strong> 的是 <strong>TTL 透传口</strong>。</p></div>
+<h3>1.3 两路继电器和引脚</h3>
+<div class="table-wrap"><table><thead><tr><th>继电器</th><th>板子引脚</th><th>丝印</th><th>作用</th><th>典型命令</th></tr></thead><tbody><tr><td>1 号（K1）</td><td><strong>PB12</strong></td><td>左排第 1 脚 <code>B12</code></td><td>目标板电源</td><td><code>set 1 on</code> / <code>set 1 off</code></td></tr><tr><td>2 号（K2）</td><td><strong>PB13</strong></td><td>左排第 2 脚 <code>B13</code></td><td>目标板复位键</td><td><code>pulse 2 300</code></td></tr></tbody></table></div>
+<p>TTL 串口引脚：</p>
+<div class="table-wrap"><table><thead><tr><th>功能</th><th>板子引脚</th><th>丝印</th><th>接到目标板</th></tr></thead><tbody><tr><td>TTL 发送 TX</td><td><strong>PA9</strong></td><td>左排第 6 脚 <code>A9</code></td><td>目标板的 <strong>RX</strong></td></tr><tr><td>TTL 接收 RX</td><td><strong>PA10</strong></td><td>左排第 7 脚 <code>A10</code></td><td>目标板的 <strong>TX</strong></td></tr></tbody></table></div>
+<p>板子<strong>左侧排针</strong>从上到下（元件面朝上、Type-C 朝上）：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>B12  B13  B14  B15  A8  A9  A10  A11  A12  A15  B3  B4  B5  B6  B7  B8  B9  5V  G  3.3
+ ↑1   ↑2                 ↑6  ↑7
+电源 复位               TX  RX</code></pre></div>
+<ul><li>固件里一共保留了 8 路继电器（PB12、PB13、PB14、PB15、PB8、PB9、PB10、PB11），<strong>AIT02 只把前两路接到电源和复位</strong>，其余 3~8 号悬空不用。</li><li>继电器是 <strong>高电平吸合</strong>（<code>on</code> = 引脚输出约 3.3V），所以继电器模块的跳线帽要插在 <strong>High–Com</strong>。</li><li>TTL 电平是 <strong>3.3V</strong>，默认波特率 <strong>115200、8N1</strong>。</li></ul>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-3">2. 硬件接线（照着插就行）</h2>
+<figure><img src="img/wiring-stm32f103.png" alt="AIT02 接线图：STM32F103 + 5V 光耦继电器模块 + 目标板 TTL" loading="lazy"><figcaption>AIT02 接线图：STM32F103 + 5V 光耦继电器模块 + 目标板 TTL</figcaption></figure>
+<div class="callout note"><p>接线图把两个 <code>G</code> 画在板子左右两侧只是为了走线清楚；<strong>实物上所有 <code>G</code> / <code>GND</code> 引脚内部相通，任选一个即可</strong>。</p></div>
+<div class="callout danger"><p>🚨 <strong>危险</strong>：接线前先把 USB、12V 电源全部断开。接完检查一遍再上电。</p></div>
+<h3>2.1 继电器模块（控制侧，弱电）</h3>
+<p>用 5V 光耦隔离继电器模块（常见是两路 SRD-05VDC-SL-C）：</p>
+<div class="table-wrap"><table><thead><tr><th>继电器模块</th><th>接到 AIT02</th></tr></thead><tbody><tr><td><code>DC+</code></td><td>左排 <code>5V</code></td></tr><tr><td><code>DC-</code></td><td>左排 <code>G</code>（地）</td></tr><tr><td><code>IN1</code>（第 1 路）</td><td>左排 <code>B12</code>（PB12）</td></tr><tr><td><code>IN2</code>（第 2 路）</td><td>左排 <code>B13</code>（PB13）</td></tr><tr><td>跳线帽 S1、S2</td><td>都插到 <strong>High–Com</strong>（高电平触发）</td></tr></tbody></table></div>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：<code>DC+</code> 只能接 <strong>5V</strong>。继电器线圈是 5V 的，接 12V 会立刻烧坏模块。</p></div>
+<h3>2.2 继电器模块（负载侧，接目标板）</h3>
+<p><strong>1 号继电器 K1 —— 控制目标板供电（以 12V 供电的设备为例）：</strong></p>
+<div class="table-wrap"><table><thead><tr><th>导线</th><th>从</th><th>到</th></tr></thead><tbody><tr><td>红</td><td>12V 电源 <code>+</code></td><td>继电器 <code>COM1</code></td></tr><tr><td>红</td><td>继电器 <code>NO1</code></td><td>目标板电源输入 <code>+</code></td></tr><tr><td>黑</td><td>目标板电源输入 <code>−</code></td><td>12V 电源 <code>−</code>（<strong>不经过继电器</strong>）</td></tr></tbody></table></div>
+<p><code>NC1</code> 空着不接。</p>
+<p><strong>2 号继电器 K2 —— 代替复位按键：</strong></p>
+<div class="table-wrap"><table><thead><tr><th>导线</th><th>从</th><th>到</th></tr></thead><tbody><tr><td>绿</td><td>目标板 RESET 按键的一只脚</td><td>继电器 <code>COM2</code></td></tr><tr><td>绿</td><td>目标板 RESET 按键的另一只脚</td><td>继电器 <code>NO2</code></td></tr></tbody></table></div>
+<p><code>NC2</code> 空着不接。</p>
+<div class="callout danger"><p>🚨 <strong>危险</strong>：12V 电源的负极<strong>不要</strong>和 AIT02 的 <code>G</code> 连在一起——光耦两侧要保持隔离。目标板供电电压、电流不要超过继电器触点额定值（一般 30VDC / 10A，建议留一半余量）；电机、电磁阀等感性负载要加续流二极管。</p></div>
+<h3>2.3 TTL 串口（和目标板通信）</h3>
+<div class="table-wrap"><table><thead><tr><th>AIT02</th><th>目标板</th></tr></thead><tbody><tr><td><code>A9</code>（PA9，TX）</td><td><strong>RX</strong></td></tr><tr><td><code>A10</code>（PA10，RX）</td><td><strong>TX</strong></td></tr><tr><td><code>G</code>（地）</td><td><strong>GND</strong></td></tr></tbody></table></div>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：</p>
+<ul><li>TX 和 RX 要<strong>交叉接</strong>（发的接收的），两边都要<strong>共地</strong>，否则收不到数据。</li><li>AIT02 的 TTL 是 <strong>3.3V 电平</strong>。目标板如果是 5V TTL，先确认它的 RX 能接受 3.3V 高电平（多数芯片可以），不确定就加电平转换。</li><li>如果目标板只有一个 3 针调试口（G / TX / RX），直接对应接 <code>G</code>、<code>A9</code>、<code>A10</code> 即可。</li></ul></div>
+<h3>2.4 接完检查清单</h3>
+<ul><li class="task">继电器模块 <code>DC+</code> → <code>5V</code>、<code>DC-</code> → <code>G</code>、<code>IN1</code> → <code>B12</code>、<code>IN2</code> → <code>B13</code></li><li class="task">模块跳线帽在 <strong>High–Com</strong></li><li class="task">12V 只进了继电器 <code>COM1 / NO1</code>，没有碰到板子任何引脚</li><li class="task">12V 负极没有和板子 <code>G</code> 相连</li><li class="task">TTL：<code>A9</code> → 目标板 RX，<code>A10</code> → 目标板 TX，<code>G</code> → 目标板 GND</li><li class="task">杜邦线没有插歪、没有碰到相邻引脚</li></ul>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-4">3. 准备工作：安装 MobaXterm Personal</h2>
+<ol><li>打开官网下载页：&lt;https://mobaxterm.mobatek.net/download.html&gt;</li><li>找到 <strong>Home Edition</strong>（免费个人版），点 <strong>Download now</strong>。</li><li>选 <strong>Installer edition</strong>（安装版）或 <strong>Portable edition</strong>（绿色免安装版，解压即用），下载后安装/解压。</li><li>双击打开 MobaXterm，主界面左上角有一个 <strong>Session</strong> 按钮，左边栏是已保存的会话列表。</li></ol>
+<div class="callout tip"><p>💡 <strong>提示</strong>：</p>
+<ul><li>MobaXterm 界面是英文的，本手册会写出按钮的英文原名，照着找就行。</li><li>字体太小：菜单 <strong>Settings → Configuration → Terminal</strong>，把字号调大后点 OK。</li><li>在终端里：<strong>右键 = 粘贴</strong>，选中文字 = 复制（默认如此）。</li></ul></div>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-5">4. 连接 AIT02（按你的情况二选一）</h2>
+<h3>情况 A：AIT02 直接插在这台 Windows 电脑上（Serial 串口方式）</h3>
+<p><strong>第 1 步：插上 USB 线</strong></p>
+<p>用<strong>能传数据</strong>的 USB 线（不是纯充电线）把 AIT02 插到电脑。板子上的电源灯会亮。</p>
+<p><strong>第 2 步：找到 COM 口号</strong></p>
+<p>右键「开始」→ <strong>设备管理器</strong> → 展开 <strong>端口 (COM 和 LPT)</strong>。会看到两个新串口，名字类似：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>USB 串行设备 (COM9)        ← 控制台（也可能是 &quot;Relay Console (COM9)&quot;）
+USB 串行设备 (COM10)       ← TTL 透传口（也可能是 &quot;TTL UART0 Bridge (COM10)&quot;）</code></pre></div>
+<p>记下这两个 COM 号。<strong>编号小的通常是控制台</strong>，但最终以第 5 章敲 <code>version</code> 能返回结果的那个为准。</p>
+<div class="callout tip"><p>💡 <strong>提示</strong>：如果设备管理器里没有「端口」分类，或者出现带黄色感叹号的「未知设备」，先拔掉 USB 重插、换一个 USB 口；Windows 10/11 自带驱动，一般不需要手动装。也可以右键「未知设备」→ 卸载设备，再拔插一次。</p></div>
+<p><strong>第 3 步：在 MobaXterm 里新建串口会话</strong></p>
+<ol><li>点左上角 <strong>Session</strong> → 弹出 <strong>Session settings</strong> 窗口。</li><li>在左边图标栏选 <strong>Serial</strong>。</li><li>填写：</li></ol>
+<ul><li><strong>Serial port</strong>：选控制台那个 COM 口（例如 <code>COM9</code>）</li><li><strong>Speed (bps)</strong>：<code>115200</code></li><li>其余保持默认（Data bits <code>8</code>、Stop bits <code>1</code>、Parity <code>None</code>、Flow control <code>None</code>，在 Advanced Serial settings 里可以看到）</li></ul>
+<ol><li>点 <strong>OK</strong>，会打开一个黑底终端窗口，标题类似 <code>Serial (COM9)</code>。</li></ol>
+<p><strong>第 4 步：验证</strong></p>
+<p>在窗口里点一下，敲 <code>version</code>，按回车。看到类似下面这行就成功了：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>VERSION usb-relay 0.2.0</code></pre></div>
+<div class="callout tip"><p>💡 <strong>提示</strong>：串口终端里<strong>你敲的字默认不会显示在屏幕上</strong>（AIT02 不回显），这是正常的，直接敲完按回车看返回就行。想让敲的字显示出来：在终端里<strong>右键 → Change terminal settings…</strong>，把 <strong>Local echo</strong> 改成 <code>Force on</code>。</p>
+<p>如果敲 <code>version</code> 没反应，说明你打开的是 TTL 透传口：关掉这个窗口，重新 Session → Serial，换另一个 COM 口。</p></div>
+<h3>情况 B：AIT02 插在 Linux 主机上，用 SSH 远程操作</h3>
+<p>适用场景：AIT02 插在树莓派 / 软路由 / 一台 Linux 服务器上（离目标板很近），你在自己的 Windows 电脑上用 MobaXterm <strong>SSH 登录</strong>过去操作。</p>
+<p><strong>前提</strong>：Linux 主机已经开机联网；你知道它的 <strong>IP 地址</strong>、<strong>用户名</strong>、<strong>密码</strong>；SSH 端口默认 22。</p>
+<p><strong>第 1 步：在 MobaXterm 里新建 SSH 会话</strong></p>
+<ol><li>点左上角 <strong>Session</strong> → <strong>Session settings</strong> 窗口。</li><li>左边选 <strong>SSH</strong>。</li><li>填写：</li></ol>
+<ul><li><strong>Remote host</strong>：Linux 主机的 IP，例如 <code>192.168.1.50</code></li><li>勾选 <strong>Specify username</strong>，填用户名，例如 <code>pi</code> 或 <code>root</code></li><li><strong>Port</strong>：<code>22</code></li></ul>
+<ol><li>点 <strong>OK</strong>。第一次连接会弹一个确认框（SSH 主机密钥），点 <strong>Accept</strong>。</li><li>提示 <code>password:</code> 时输入密码再回车。<strong>输密码时屏幕上什么都不显示，这是正常的</strong>，照常输完回车即可。</li></ol>
+<p>登录后你会看到类似 <code>pi@raspberrypi:~ $</code> 的命令提示符，这里敲的是 Linux 命令。</p>
+<p><strong>第 2 步：确认系统认到了 AIT02</strong></p>
+<p>在 SSH 窗口里执行：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>ls -l /dev/ttyACM*</code></pre></div>
+<p>正常会看到两个设备：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>crw-rw---- 1 root dialout 166, 0 Dec 30 22:00 /dev/ttyACM0
+crw-rw---- 1 root dialout 166, 1 Dec 30 22:00 /dev/ttyACM1</code></pre></div>
+<p>也可以用更稳妥的固定名字（不受插拔顺序影响）：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>ls -l /dev/serial/by-id/</code></pre></div>
+<p>里面会有两个带 <code>usb-relay</code> 和 <code>Anatol_Pomozov_USB_Relay</code> 的链接。<strong>一般 <code>ttyACM0</code> 是控制台，<code>ttyACM1</code> 是 TTL 透传口</strong>；拿不准就用后面的 <code>version</code> 命令试。</p>
+<p><strong>第 3 步：解决权限问题（只做一次）</strong></p>
+<p>如果后面打开串口提示 <code>Permission denied</code>，把当前用户加入 <code>dialout</code> 组：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>sudo usermod -aG dialout $USER</code></pre></div>
+<p>执行后<strong>断开 SSH 重新登录</strong>才生效。或者临时用 <code>sudo</code> 运行下面的命令。也可以安装仓库里的 udev 规则（插上即可免 sudo 读写；在仓库根目录执行，主机上没有仓库就跳过这一步，只用上面的 <code>dialout</code> 组即可）：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>sudo cp udev/99-usb-relay.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger</code></pre></div>
+<p>装完把 AIT02 拔插一次。</p>
+<p><strong>第 4 步：打开控制台串口</strong></p>
+<p>Linux 下用 <code>picocom</code> 这个串口小工具（没有就先装：<code>sudo apt install picocom</code>）：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>picocom -b 115200 /dev/ttyACM0</code></pre></div>
+<p>看到 <code>Terminal ready</code> 后，敲 <code>version</code> 回车，返回 <code>VERSION usb-relay 0.2.0</code> 就对了。</p>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>怎么做</th></tr></thead><tbody><tr><td>输入命令</td><td>直接敲，回车</td></tr><tr><td>删除打错的字</td><td>退格键</td></tr><tr><td>退出 picocom</td><td>先按 <code>Ctrl+A</code>，松开，再按 <code>Ctrl+X</code></td></tr><tr><td>粘贴命令</td><td>在 MobaXterm 里右键，或 <code>Shift+Insert</code></td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 <strong>提示</strong>：</p>
+<ul><li>如果敲 <code>version</code> 没反应，按 <code>Ctrl+A</code> 再 <code>Ctrl+X</code> 退出，换 <code>/dev/ttyACM1</code> 再试（<code>picocom -b 115200 /dev/ttyACM1</code>）。</li><li>习惯用 <code>screen</code> 也行：<code>screen /dev/ttyACM0 115200</code>，退出是 <code>Ctrl+A</code> 再按 <code>K</code>（或 <code>\</code>）。</li><li>控制台口和 TTL 透传口可以<strong>同时打开</strong>：在 MobaXterm 里右键 SSH 标签页 → <strong>Duplicate tab</strong>，一个窗口开 <code>ttyACM0</code>，另一个开 <code>ttyACM1</code>。</li></ul></div>
+<p><strong>第 5 步（可选）：用 MobaXterm 传文件</strong></p>
+<p>SSH 登录后，MobaXterm 左侧会自动出现文件列表（SFTP），直接把 Windows 上的脚本/固件拖进去即可，或从 Linux 主机拖出来下载。</p>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：同一个串口<strong>同一时刻只能被一个程序打开</strong>。如果 picocom 没退出又开了第二个，会提示 <code>Resource temporarily unavailable</code> / <code>Device or resource busy</code>。先退出旧的（<code>Ctrl+A</code> 然后 <code>Ctrl+X</code>）。</p></div>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-6">5. 第一次对话：逐条照着敲</h2>
+<p>以下命令都在<strong>控制台</strong>窗口里敲（情况 A 的 Serial 窗口，或情况 B 的 <code>picocom ... ttyACM0</code> 窗口）。<strong>一行一条，回车结束</strong>。</p>
+<h3>5.1 先认识设备</h3>
+<div class="table-wrap"><table><thead><tr><th>你输入</th><th>设备返回（示例）</th><th>说明</th></tr></thead><tbody><tr><td><code>help</code></td><td><code>OK help id version uptime state set toggle pulse pulse-on pulse-off setmask all ttl reboot-dfu</code></td><td>列出所有命令</td></tr><tr><td><code>version</code></td><td><code>VERSION usb-relay 0.2.0</code></td><td>固件版本（数字以实际为准）</td></tr><tr><td><code>uptime</code></td><td><code>UPTIME 12345</code></td><td>开机多少毫秒</td></tr><tr><td><code>state</code></td><td><code>STATE 0x00</code></td><td>两路继电器状态：bit0=1 号，bit1=2 号</td></tr><tr><td><code>id</code></td><td><code>ID 045101780587252555FFC660</code></td><td>芯片唯一 ID（个别兼容芯片会全是 0，不影响使用）</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 <strong>提示</strong>：刚插上 USB 后第一次打开控制台，有时会先看到一行 <code>HELLO Anatol Pomozov USB Relay version=... board=STM32F1 id=...</code>，这是板子开机问候，看到就说明通了。没看到也没关系，敲 <code>version</code> 一样能验证。</p></div>
+<h3>5.2 玩一下继电器（先不接负载，听声音就行）</h3>
+<div class="table-wrap"><table><thead><tr><th>你输入</th><th>返回</th><th>说明</th></tr></thead><tbody><tr><td><code>set 1 on</code></td><td><code>OK</code></td><td>1 号吸合（目标板上电）。再敲 <code>state</code> 应返回 <code>STATE 0x01</code></td></tr><tr><td><code>set 1 off</code></td><td><code>OK</code></td><td>1 号释放（目标板断电）。<code>state</code> 回到 <code>STATE 0x00</code></td></tr><tr><td><code>set 2 on</code></td><td><code>OK</code></td><td>2 号吸合（一直按住复位键）。<code>state</code> 返回 <code>STATE 0x02</code></td></tr><tr><td><code>set 2 off</code></td><td><code>OK</code></td><td>2 号释放（松开复位键）</td></tr><tr><td><code>pulse 2 300</code></td><td><code>OK</code></td><td><strong>按一下复位键</strong>：吸合 300 毫秒后自动松开。约 0.3 秒后 <code>state</code> 恢复原值</td></tr><tr><td><code>pulse 1 500</code></td><td><code>OK</code></td><td>1 号翻转 500 毫秒后恢复（比如原来 off：吸合 0.5 秒再释放）</td></tr><tr><td><code>toggle 1</code></td><td><code>OK</code></td><td>翻转 1 号当前状态（开变关、关变开）</td></tr><tr><td><code>setmask 0x03</code></td><td><code>OK</code></td><td>一次设置两路：<code>0x03</code> = 两路都 on，<code>0x00</code> = 都 off</td></tr><tr><td><code>all off</code></td><td><code>OK</code></td><td>两路全部释放</td></tr></tbody></table></div>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：</p>
+<ul><li><code>pulse 2</code> 不给时间时默认是 <strong>1000 毫秒</strong>。想“点一下复位”建议写清楚 <code>pulse 2 300</code>。</li><li><strong>不要用 <code>toggle 2</code> 来按复位</strong>——它会让复位键一直按住不放。按一下请用 <code>pulse 2 300</code>。</li><li>继电器吸合时能听到轻微的“嗒”声，模块上对应的通道指示灯会亮。</li></ul></div>
+<h3>5.3 试一下 TTL 串口</h3>
+<div class="table-wrap"><table><thead><tr><th>你输入</th><th>返回（示例）</th><th>说明</th></tr></thead><tbody><tr><td><code>ttl status</code></td><td><code>TTL baud=115200 tx=PA9 rx=PA10 rxbytes=0 txbytes=0 dropped=0 pending=0</code></td><td>看当前波特率、引脚和收发计数</td></tr><tr><td><code>ttl baud</code></td><td><code>TTL baud=115200</code></td><td>只查波特率</td></tr><tr><td><code>ttl baud 9600</code></td><td><code>OK</code></td><td>改成 9600（目标板也得是 9600）；<code>ttl baud 115200</code> 改回来</td></tr><tr><td><code>ttl send hello</code></td><td><code>OK sent=7</code></td><td>从 PA9 发出 <code>hello</code> + 回车换行（5+2=7 字节，<strong>自动带 CRLF</strong>）</td></tr><tr><td><code>ttl dump 64</code></td><td><code>TTL-DUMP-BEGIN</code> / 收到的内容 / 空行 / <code>TTL-DUMP-END bytes=7 pending=0</code></td><td>把 PA10 收到的内容打出来（最多 64 字节）</td></tr><tr><td><code>ttl clear</code></td><td><code>OK</code></td><td>清空接收缓存和计数</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 <strong>提示</strong>：刚上手时 <code>ttl send hello</code> 之后 <code>ttl dump 64</code> 里<strong>什么都没有是正常的</strong>——因为 PA10 还没收到任何东西。想立刻看到效果，请做第 6.3 节的「A9–A10 环回自测」，或者把 AIT02 接到目标板上。</p></div>
+<h3>5.4 敲错了会怎样</h3>
+<p>完全不用担心，敲错不会损坏设备：</p>
+<div class="table-wrap"><table><thead><tr><th>你输入</th><th>返回</th><th>说明</th></tr></thead><tbody><tr><td><code>bogus</code></td><td><code>ERR unknown-command</code></td><td>没有这个命令（拼写错了？注意用英文半角）</td></tr><tr><td><code>set 1</code></td><td><code>error: set command syntax is "set &lt;relay&gt; &lt;on|off&gt;"</code></td><td>参数不齐，照着格式写</td></tr><tr><td><code>set 9 on</code></td><td><code>ERR invalid-relay</code></td><td>通道号不对，AIT02 用 1 和 2</td></tr><tr><td><code>ttl send</code></td><td><code>error: ttl send command syntax is "ttl send &lt;text&gt;"</code></td><td>后面要跟内容</td></tr><tr><td><code>ttl baud 123</code></td><td><code>ERR invalid-baud</code></td><td>波特率不支持</td></tr></tbody></table></div>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-7">6. 典型任务</h2>
+<h3>6.1 全自动刷机：手动走一遍</h3>
+<p>把 AIT02 和目标板按第 2 章接好后，在控制台里依次敲（<code>#</code> 后面是解释，不用敲）：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>set 1 on          # ① 给目标板上电
+pulse 2 300       # ② 按一下复位（有的板子需要在启动瞬间敲中断键，看下一步）
+ttl clear         # ③ 清空接收缓存，保证接下来读到的都是新日志
+ttl send uboot    # ④ 给目标板发一行命令（自动带 CRLF）
+ttl dump 4096     # ⑤ 把目标板吐出来的日志读回来
+ttl send reset
+set 1 off         # ⑥ 断电</code></pre></div>
+<div class="callout tip"><p>💡 <strong>提示</strong>：<code>ttl send</code> 发的具体内容取决于目标板（比如 U-Boot / 光猫 / 路由器 / 单片机 bootloader 的提示符），上面只是示例。<code>ttl dump</code> 最多一次读 4096 字节（内部捕获缓存一共 4KB，满了会覆盖最旧的，<code>dropped</code> 会计数）。</p></div>
+<h3>6.2 用 Python 脚本自动化（AI 也能直接调用）</h3>
+<p>在 <strong>Linux 主机</strong>上（情况 B），Python 脚本最方便；Windows 上装了 Python 也一样能用（把串口名换成 <code>COM9</code>）。</p>
+<p>安装 pyserial：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>sudo apt install python3-serial     # 或者 pip install pyserial</code></pre></div>
+<p>保存为 <code>ait02_demo.py</code>：</p>
+<div class="codeblock" data-lang="python"><div class="codehead"><span class="lang">python</span><button class="copy-btn" type="button">复制</button></div><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;AIT02 自动刷机最小示例：上电 -&gt; 复位 -&gt; 发命令 -&gt; 读日志 -&gt; 断电。&quot;&quot;&quot;
+import time
+import serial
+
+# 控制台串口：Windows 写 &quot;COM9&quot;，Linux 写 &quot;/dev/ttyACM0&quot;
+CON = serial.Serial(&quot;COM9&quot;, 115200, timeout=0.2)
+time.sleep(0.2)
+CON.reset_input_buffer()
+
+
+def cmd(text, wait=0.2):
+    &quot;&quot;&quot;发一行命令，返回设备回显（字符串）。&quot;&quot;&quot;
+    CON.reset_input_buffer()
+    CON.write((text + &quot;\r\n&quot;).encode())
+    time.sleep(wait)
+    data = b&quot;&quot;
+    while CON.in_waiting:
+        data += CON.read(CON.in_waiting)
+    return data.decode(errors=&quot;replace&quot;).strip()
+
+
+print(&quot;版本:&quot;, cmd(&quot;version&quot;))
+print(&quot;上电:&quot;, cmd(&quot;set 1 on&quot;))
+time.sleep(1.5)                       # 等目标板启动
+print(&quot;复位:&quot;, cmd(&quot;pulse 2 300&quot;))
+time.sleep(0.5)
+print(&quot;清缓存:&quot;, cmd(&quot;ttl clear&quot;))
+print(&quot;发命令:&quot;, cmd(&quot;ttl send uboot&quot;))
+time.sleep(0.5)
+print(&quot;日志:\n&quot; + cmd(&quot;ttl dump 4096&quot;, wait=0.3))
+print(&quot;断电:&quot;, cmd(&quot;set 1 off&quot;))
+CON.close()</code></pre></div>
+<p>运行：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>python3 ait02_demo.py</code></pre></div>
+<p>看到类似下面的输出就说明脚本跑通了：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>版本: VERSION usb-relay 0.2.0
+上电: OK
+复位: OK
+清缓存: OK
+发命令: OK sent=7
+日志:
+TTL-DUMP-BEGIN
+...
+TTL-DUMP-END bytes=... pending=0
+断电: OK</code></pre></div>
+<h3>6.3 A9–A10 环回自测（没有目标板时验证 TTL 好不好）</h3>
+<ol><li><strong>先拔掉 USB</strong>，用一根杜邦线把板子左排的 <strong><code>A9</code> 和 <code>A10</code> 短接</strong>（只短接这两个，别碰到别的脚）。</li><li>插回 USB，打开控制台，依次执行：</li></ol>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>ttl clear
+ttl send hello
+ttl status
+ttl dump 64</code></pre></div>
+<p>预期看到：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>OK
+OK sent=7
+TTL baud=115200 tx=PA9 rx=PA10 rxbytes=7 txbytes=7 dropped=0 pending=7
+TTL-DUMP-BEGIN
+hello
+
+TTL-DUMP-END bytes=7 pending=0</code></pre></div>
+<p>说明 PA9 发出去的数据被 PA10 完整收回来了，TTL 收发都正常。</p>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：测完<strong>务必拔掉这根短接线</strong>，再重新插一次 USB。否则接目标板时，AIT02 的发送脚会一直和接收脚短在一起，收发会互相打架。</p></div>
+<h3>6.4 直接用 TTL 透传口收发（COM10 / ttyACM1）</h3>
+<p>TTL 透传口是「原样管道」：</p>
+<ul><li>你往它写什么字节，PA9 就发什么字节（<strong>不会自动加回车换行</strong>）；</li><li>PA10 收到什么字节，它就原样吐出来；同时控制台的 4KB 捕获缓存也记了一份，可以用 <code>ttl dump</code> 看。</li></ul>
+<p>适合这些场景：</p>
+<ul><li>想用串口助手 / 另一个 <code>picocom</code> 窗口<strong>实时盯着目标板日志</strong>；</li><li>要发<strong>二进制数据</strong>（比如 XMODEM 传文件），<code>ttl send</code> 只适合发文本；</li><li>目标板要求<strong>不要自动加 CRLF</strong> 的场合。</li></ul>
+<p>用法（Linux 主机，另开一个 SSH 标签页）：</p>
+<div class="codeblock" data-lang="bash"><div class="codehead"><span class="lang">bash</span><button class="copy-btn" type="button">复制</button></div><pre><code>picocom -b 115200 /dev/ttyACM1</code></pre></div>
+<p>然后直接在窗口里敲字符就会从 PA9 发出去；目标板回的数据会实时显示在这里。</p>
+<div class="callout warn"><p>⚠️ <strong>注意</strong>：<code>ttl send</code> 和透传口都会从 PA9 发数据。<strong>不要同时用两边发</strong>，否则数据会混在一起。用 <code>ttl baud</code> 改的波特率对两边同时生效。</p></div>
+<h3>6.5 把 AIT02 交给 AI 助手</h3>
+<p>把下面这段直接发给 AI，它就知道怎么用 AIT02 了：</p>
+<div class="codeblock" data-lang="text"><div class="codehead"><span class="lang">text</span><button class="copy-btn" type="button">复制</button></div><pre><code>我有一块 AIT02 USB 继电器+TTL 适配器，通过串口控制（115200 8N1，一行一条命令，回车结尾）：
+- 控制台串口（Windows 如 COM9 / Linux 如 /dev/ttyACM0），TTL 透传口是另一个串口（COM10 / ttyACM1）。
+- 继电器 1 = 目标板电源：set 1 on / set 1 off；继电器 2 = 复位键：pulse 2 300。
+- 其它：state 返回 &quot;STATE 0xNN&quot;（bit0=电源，bit1=复位）；all off 全关；toggle 1 翻转。
+- TTL（PA9 发 / PA10 收，3.3V，默认 115200）：
+  ttl status 查状态；ttl baud &lt;rate&gt; 改波特率；ttl send &lt;text&gt; 发文本（自动加 CRLF）；
+  ttl dump [max] 读取 PA10 收到的日志（TTL-DUMP-BEGIN ... TTL-DUMP-END）；ttl clear 清空。
+- 每条命令返回 &quot;OK&quot; 或结果行；错误返回 &quot;ERR ...&quot; 或 &quot;error: ...&quot;。
+典型刷机流程：set 1 on -&gt; 等 1 秒 -&gt; pulse 2 300 -&gt; ttl clear -&gt; ttl send &lt;命令&gt; -&gt; ttl dump 4096 -&gt; set 1 off。</code></pre></div>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-8">7. 常见问题排查（小白急救表）</h2>
+<div class="table-wrap"><table><thead><tr><th>现象</th><th>可能原因</th><th>怎么办</th></tr></thead><tbody><tr><td>设备管理器里看不到两个 COM 口</td><td>用了纯充电线；USB 口接触不良；板子没跑固件</td><td>换一根数据线/换一个 USB 口；拔插后看「端口 (COM 和 LPT)」；仍然没有就检查板子是否刷过 AIT02 固件</td></tr><tr><td>设备管理器显示「未知设备」/ 黄色感叹号</td><td>驱动没匹配上或枚举异常</td><td>右键 → 卸载设备，拔掉重插；确认 VID:PID 是 <code>CAFE:4010</code></td></tr><tr><td>MobaXterm 打开串口报错（Access denied / 无法打开）</td><td>串口被别的程序占用了（另一个串口助手、上次没退出的窗口）</td><td>关掉所有其他串口软件/窗口；拔插 USB 再试；同一个口只开一个程序</td></tr><tr><td>敲命令完全没反应</td><td>连错口了（连到了 TTL 透传口）；没按回车；窗口没焦点</td><td>先点一下终端窗口；按回车；换另一个 COM 口 / <code>ttyACM1</code> 再试 <code>version</code></td></tr><tr><td>看不到自己打的字</td><td>正常，AIT02 不回显输入</td><td>直接敲完按回车看返回；想显示就右键终端 → Change terminal settings… → Local echo 设为 Force on</td></tr><tr><td><code>ERR unknown-command</code></td><td>拼写错；用了中文全角字符；大写？</td><td>全部用英文小写半角，照第 5 章的表敲</td></tr><tr><td><code>error: set command syntax is ...</code></td><td>参数个数/格式不对</td><td>照提示的格式：<code>set 1 on</code>、<code>pulse 2 300</code>、<code>ttl send hello</code></td></tr><tr><td><code>ERR invalid-relay</code></td><td>通道号写错</td><td>AIT02 只接了 1、2 两路，用 <code>1</code> 或 <code>2</code></td></tr><tr><td>返回 <code>OK</code> 但继电器没反应</td><td>跳线帽不在 High–Com；模块 <code>DC+</code>/<code>DC-</code> 没接 5V/G；3.3V 高电平驱动能力不足；模块坏</td><td>检查跳线和供电；用万用表量 <code>B12</code> 对 <code>G</code>：<code>set 1 on</code> 时应约 3.3V，<code>set 1 off</code> 时 0V；听模块有没有“嗒”声、看通道灯亮不亮</td></tr><tr><td>继电器吸合了但目标板没电</td><td>负载回路没串进 <code>COM1</code>/<code>NO1</code>；误用了 <code>NC1</code>；12V 电源没开</td><td>对照 2.2 节重接：12V+ → COM1，NO1 → 设备+；<code>NC</code> 是常闭，空着</td></tr><tr><td><code>ttl send</code> 返回 <code>OK</code>，目标板没反应</td><td>TX/RX 没交叉；没共地；波特率不对；目标板没上电/不在可交互状态</td><td>检查 <code>A9→目标板 RX</code>、<code>A10→目标板 TX</code>、<code>G→GND</code>；用 <code>ttl baud</code> 改成目标板的波特率；先 <code>set 1 on</code></td></tr><tr><td><code>ttl dump</code> 出来是乱码</td><td>波特率不匹配；电平不匹配；线太长/干扰</td><td><code>ttl baud 115200</code>（或目标板实际波特率）后 <code>ttl clear</code> 重试；确认是 3.3V TTL</td></tr><tr><td><code>ttl dump</code> 什么都没有 / <code>pending=0</code></td><td>PA10 没收到数据</td><td>看 <code>ttl status</code> 里 <code>rxbytes</code> 是否增加；检查目标板 TX 是否接到 <code>A10</code>、是否共地</td></tr><tr><td>发 <code>ttl send hello</code> 后 <code>ttl dump</code> 是空的</td><td>这是正常的，PA10 还没收到东西</td><td>做 6.3 节 A9–A10 环回自测，或接上目标板</td></tr><tr><td>Linux 提示 <code>Permission denied</code></td><td>当前用户不在 <code>dialout</code> 组 / 没装 udev 规则</td><td><code>sudo usermod -aG dialout $USER</code> 后<strong>重新 SSH 登录</strong>；或临时 <code>sudo picocom ...</code>；或装 udev 规则</td></tr><tr><td>Linux 提示 <code>Device or resource busy</code></td><td>串口被另一个 picocom / 脚本占着</td><td><code>Ctrl+A</code> 再 <code>Ctrl+X</code> 退出旧的；用 <code>pgrep -a picocom</code> 查有没有残留进程</td></tr><tr><td>MobaXterm 的 SSH 连不上</td><td>IP 写错；不在同一网络；SSH 没开；端口不对；密码错</td><td>先在 Windows 上 <code>ping 主机IP</code>；确认 Linux 上 <code>sudo systemctl status ssh</code>（或 sshd）在运行；Port 填 22；密码注意大小写</td></tr><tr><td>SSH 登录后提示 <code>password:</code> 但打不了字</td><td>正常，密码输入不回显</td><td>直接输完按回车</td></tr><tr><td>串口号和昨天不一样了（COM9 变成 COM12）</td><td>正常，Windows 按插入顺序分配</td><td>每次到设备管理器看一眼，或按设备名（Relay Console / TTL UART0 Bridge）选</td></tr><tr><td><code>id</code> 返回全 0</td><td>个别兼容芯片的 UID 读出来是 0</td><td>不影响任何功能，忽略即可</td></tr><tr><td>拔掉 USB 前要不要先断电？</td><td>—</td><td>建议先 <code>all off</code> 让继电器释放、目标板断电，再拔 USB；接线/改线前一定先拔 USB 和 12V</td></tr></tbody></table></div>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-9">8. 安全与使用须知</h2>
+<ul><li><strong>电压边界</strong>：AIT02 板子本身是 3.3V 逻辑、USB 5V 供电；继电器模块线圈用 5V；<strong>12V 只走继电器触点回路</strong>，绝不能进板子。</li><li><strong>光耦隔离</strong>：继电器模块 <code>DC+</code>/<code>DC-</code> 一侧（弱电）和目标板 12V 一侧（强电/负载）分开走线，<strong>12V 负极不要接板子 G</strong>。</li><li><strong>触点容量</strong>：不要超过继电器标称（一般 30VDC / 10A），建议留一半余量；感性负载加续流二极管。</li><li><strong>不要热插拔杜邦线</strong>：改任何接线前先拔 USB、断 12V。</li><li><strong>TTL 3.3V 电平</strong>：目标板是 5V TTL 时确认其 RX 能接受 3.3V 高电平，必要时加电平转换。</li><li><strong>USB 供电</strong>：两路继电器同时吸合约 140mA，电脑 USB 口或普通 Hub 都能带；尽量用质量好的数据线。</li><li><strong>防静电</strong>：拿板子前先摸一下接地的金属物。</li><li><strong>测完环回要拔短接线</strong>：A9–A10 短接线只用于自测，平时不要留在板上。</li></ul>
+<hr>
+
+</section>
+<section class="card">
+<h2 id="sec-10">9. 附录</h2>
+<h3>A. 命令速查表（完整）</h3>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>说明</th><th>示例返回</th></tr></thead><tbody><tr><td><code>help</code></td><td>列出所有命令</td><td><code>OK help id version ...</code></td></tr><tr><td><code>version</code></td><td>固件版本</td><td><code>VERSION usb-relay 0.2.0</code></td></tr><tr><td><code>id</code></td><td>芯片唯一 ID</td><td><code>ID 0451...</code></td></tr><tr><td><code>uptime</code></td><td>运行时间（毫秒）</td><td><code>UPTIME 12345</code></td></tr><tr><td><code>state</code></td><td>继电器状态位图</td><td><code>STATE 0x01</code></td></tr><tr><td><code>set &lt;n&gt; &lt;on|off&gt;</code></td><td>设置第 n 路（1=电源，2=复位）</td><td><code>OK</code></td></tr><tr><td><code>toggle &lt;n&gt;</code></td><td>翻转第 n 路</td><td><code>OK</code></td></tr><tr><td><code>pulse &lt;n&gt; [ms]</code></td><td>翻转当前状态，<code>ms</code> 后恢复（默认 1000）</td><td><code>OK</code></td></tr><tr><td><code>pulse-on &lt;n&gt; [ms]</code></td><td>强制吸合，<code>ms</code> 后释放</td><td><code>OK</code></td></tr><tr><td><code>pulse-off &lt;n&gt; [ms]</code></td><td>强制释放，<code>ms</code> 后吸合</td><td><code>OK</code></td></tr><tr><td><code>setmask &lt;mask&gt;</code></td><td>一次设置所有路（十六进制/十进制）</td><td><code>OK</code></td></tr><tr><td><code>all off</code></td><td>全部释放</td><td><code>OK</code></td></tr><tr><td><code>ttl</code> / <code>ttl status</code></td><td>查看 TTL 状态和计数</td><td><code>TTL baud=115200 tx=PA9 rx=PA10 ...</code></td></tr><tr><td><code>ttl baud</code></td><td>查询波特率</td><td><code>TTL baud=115200</code></td></tr><tr><td><code>ttl baud &lt;rate&gt;</code></td><td>设置波特率</td><td><code>OK</code></td></tr><tr><td><code>ttl send &lt;text&gt;</code></td><td>从 PA9 发文本，自动加 <code>\r\n</code></td><td><code>OK sent=7</code></td></tr><tr><td><code>ttl dump [max]</code></td><td>输出 PA10 收到的内容（默认 4096 字节）</td><td><code>TTL-DUMP-BEGIN</code> … <code>TTL-DUMP-END bytes=.. pending=..</code></td></tr><tr><td><code>ttl clear</code></td><td>清空 TTL 接收缓存和计数</td><td><code>OK</code></td></tr><tr><td><code>reboot-dfu</code></td><td>让 STM32 进入 USB DFU 刷机模式（进阶）</td><td><code>OK entering DFU bootloader</code></td></tr></tbody></table></div>
+<h3>B. 返回值格式速查</h3>
+<div class="table-wrap"><table><thead><tr><th>返回</th><th>含义</th></tr></thead><tbody><tr><td><code>OK</code></td><td>命令执行成功</td></tr><tr><td><code>OK sent=7</code></td><td><code>ttl send</code> 成功，共发出 7 个字节（含 CRLF）</td></tr><tr><td><code>STATE 0x01</code></td><td>继电器状态：bit0 = 1 号（电源），bit1 = 2 号（复位），其余位保留</td></tr><tr><td><code>TTL-DUMP-BEGIN</code> … <code>TTL-DUMP-END bytes=N pending=M</code></td><td>中间是 PA10 收到的原始内容；<code>bytes</code> = 本次输出字节数，<code>pending</code> = 缓存里还剩多少</td></tr><tr><td><code>ERR unknown-command</code></td><td>没有这个命令</td></tr><tr><td><code>ERR invalid-relay</code></td><td>继电器通道号不对</td></tr><tr><td><code>ERR invalid-arg</code> / <code>ERR invalid-baud</code></td><td>参数不合法 / 波特率不支持</td></tr><tr><td><code>ERR ttl-send-too-long</code></td><td><code>ttl send</code> 的内容太长（一行上限约 120 字节）</td></tr><tr><td><code>ERR ttl-unavailable</code></td><td>这版硬件/固件没有 TTL 功能（AIT02 不会出现）</td></tr><tr><td><code>error: &lt;cmd&gt; command syntax is "..."</code></td><td>命令格式写错了，按提示的格式改</td></tr></tbody></table></div>
+<h3>C. 进阶：固件升级（了解即可）</h3>
+<ul><li><strong>STM32 版 AIT02</strong>：控制台执行 <code>reboot-dfu</code>，板子会重启进入 ST 芯片自带的 USB DFU 模式（设备变为 <code>0483:DF11</code>），之后用 <code>dfu-util</code> 或 STM32CubeProgrammer 刷写固件。刷完重新插 USB 即回到正常模式。本仓库的预编译固件在 <code>firmware/prebuilt/</code>（也在 <a href="https://github.com/shengshengbaobao/ait02-stm32/releases/tag/v0.2.0" target="_blank" rel="noopener">Releases v0.2.0</a>）：<code>.elf</code> 给 OpenOCD/SWD 探针，<code>.hex</code> 给 ST-Link，<code>.bin</code> 给 DFU 或通用烧录工具（写入地址 <code>0x08000000</code>）。</li><li><strong>RP2040 版（另一块板）</strong>：按住 <strong>BOOT</strong> 键再短按 <strong>RESET</strong>，出现 <code>RPI-RP2</code> U 盘，把 <code>.uf2</code> 固件拷进去即可，板子会自动重启。</li><li>日常使用不需要升级固件；升级有风险，不确定时先别动。</li></ul>
+<h3>D. 术语小词典</h3>
+<div class="table-wrap"><table><thead><tr><th>词</th><th>白话解释</th></tr></thead><tbody><tr><td><strong>USB 串口 / CDC</strong></td><td>让 USB 线看起来像一根老式串口线，电脑上会多出一个 COM 口</td></tr><tr><td><strong>COM 口</strong></td><td>Windows 给串口起的名字，形如 <code>COM9</code>；Linux 下叫 <code>/dev/ttyACM0</code></td></tr><tr><td><strong>波特率</strong></td><td>串口通信速度，两边必须一致，常用 115200（意思是每秒 115200 位）</td></tr><tr><td><strong>8N1</strong></td><td>8 个数据位、无校验（None）、1 个停止位，最常见的串口格式</td></tr><tr><td><strong>TTL</strong></td><td>这里指 3.3V 电平的 UART 串口信号（TX 发、RX 收），不是指 TTL 逻辑门芯片</td></tr><tr><td><strong>共地</strong></td><td>两个设备把 GND 连在一起，信号才有共同的电压参考，否则收不到数据</td></tr><tr><td><strong>继电器常开（NO）/ 常闭（NC）/ 公共端（COM）</strong></td><td>继电器没吸合时 COM 与 NC 通、与 NO 断；吸合后 COM 与 NO 通。我们只用 COM + NO 做“开关”</td></tr><tr><td><strong>SSH</strong></td><td>一种远程登录 Linux 主机的协议，MobaXterm 就是常用的 SSH 客户端</td></tr><tr><td><strong>MobaXterm Personal</strong></td><td>一款免费的个人版终端软件，既能 SSH 登录 Linux，也能直接连 Windows 的 COM 串口</td></tr><tr><td><strong>picocom / screen</strong></td><td>Linux 命令行下的串口终端工具，用来打开 <code>/dev/ttyACM0</code> 收发数据</td></tr><tr><td><strong>CRLF</strong></td><td>回车 + 换行（<code>\r\n</code>），很多设备把“回车”当作一条命令的结束</td></tr></tbody></table></div>
+<hr>
+<p><em>本手册对应 AIT02 STM32F103 固件（VID:PID = CAFE:4010，双 CDC + 双继电器）。更多接线图、源码与编译说明见仓库根目录 <code>README.md</code>。</em></p>
+</section>
+
+  <div class="footer">
+    AIT02 · AI 专用 TTL 全自动刷机适配器（STM32F103）· 本手册对应固件 <b>v0.2.0</b> · VID:PID = CAFE:4010<br>
+    GitHub 仓库：<a href="https://github.com/shengshengbaobao/ait02-stm32" target="_blank" rel="noopener">shengshengbaobao/ait02-stm32</a>
+    · 预编译固件：[v0.2.0 Release](https://github.com/shengshengbaobao/ait02-stm32/releases/tag/v0.2.0)
+    · Markdown 源文件：<code>docs/manual.md</code>
+  </div>
+</main>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var code = btn.closest('.codeblock').querySelector('code');
+    var text = code.innerText;
+    function done(){
+      var old = btn.textContent; btn.textContent = '已复制 ✓'; btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+    } else { fallback(text, done); }
+  });
+});
+function fallback(text, done){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

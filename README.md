@@ -15,6 +15,9 @@
 继电器控制台扩展为 **双 CDC（控制台 + TTL 桥）+ 双路继电器**，并修复了 STM32F1
 FSDEV IN 端点发包即触发主机复位的问题（见 [调试记录](#调试记录in-端点一挂数据主机就复位)）。
 
+> 📖 **第一次用？先看 [《AIT02 操作手册（小白版）》](https://shengshengbaobao.github.io/ait02-stm32/)** —— 零基础从接线、装 MobaXterm、打开串口到逐条命令与故障排查。
+> 网页版即 [`docs/index.html`](docs/index.html)，Markdown 源文件在 [`docs/manual.md`](docs/manual.md)。
+
 ---
 
 ## 接线图（刷入固件后）
@@ -115,7 +118,7 @@ USB 虚拟串口的波特率设置不影响固件；TTL 侧速率由 `ttl baud` 
 | `state` | 返回 `STATE 0xNN`，bit0 = 继电器 1，bit1 = 继电器 2 … |
 | `set <n> <on\|off>` | 设置第 n 路继电器；`set 1 on` 给目标板上电，`set 1 off` 断电 |
 | `toggle <n>` | 翻转一路 |
-| `pulse <n> [ms]` | 翻转当前状态，`ms` 后恢复（默认 300） |
+| `pulse <n> [ms]` | 翻转当前状态，`ms` 后恢复（默认 1000） |
 | `pulse-on <n> [ms]` / `pulse-off <n> [ms]` | 强制吸合 / 强制释放，`ms` 后恢复原状态 |
 | `setmask <mask>` | 一次设置多路，如 `setmask 0x03` |
 | `all off` | 全部释放 |
@@ -273,6 +276,7 @@ scripts/             依赖下载脚本
 third_party/CMSIS_5  CMSIS Core 头文件（Apache-2.0）
 tools/               selftest.py 串口自测脚本
 udev/                Linux 访问规则
+docs/                操作手册（manual.md 源文件 / index.html 网页版 / img 配图）
 assets/              硬件照片 + 接线图（wiring-stm32f103.svg / .png）
 ```
 

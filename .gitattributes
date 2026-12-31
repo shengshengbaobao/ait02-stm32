@@ -4,3 +4,4 @@
 *.bin binary
 *.elf binary
 *.hex -text
+docs/index.html linguist-generated=true
